@@ -38,3 +38,6 @@ tools/*
 
 # local scratch archives - never publish
 *.zip
+
+# deployment-only: tests the D1 failover layer, which is not in the public build
+test/test-failover.mjs
