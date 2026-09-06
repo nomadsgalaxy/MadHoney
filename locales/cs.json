@@ -621,7 +621,7 @@
     "costTitle": "Kolik provoz doopravdy stojí",
     "costPower": "Elektřina bare-metal serveru (podíl MadHoney, v sazbách pro domácnosti)",
     "costFailover": "Pohotovostní cloudová záloha (naskočí, když bare-metal server vypadne)",
-    "costCloudflare": "Cloudflare edge — Workers a databáze D1 (při tomto rozsahu zdarma; náklady rostou s databází)",
+    "costCloudflare": "Cloudflare D1 — účtovaná čtení a zápisy nad rámec limitu tarifu",
     "costDomain": "Doména a webová infrastruktura",
     "costTotal": "Celkem",
     "costNote": "Počítáno živě ze skutečné konfigurace této instance — {watts} W serverového podílu při {rate}/kWh. Hosting věnuje správce projektu; podpora přes Ko-fi jde přímo na pokrytí těchto nákladů.",
@@ -644,6 +644,7 @@
     "feat7H": "Odhalí ukradené účty",
     "feat7P": "Ukradený účet je už ověřený a server mu už věří, takže ho žádná kontrola u dveří nezastaví. Když začne během několika sekund rozsévat stejnou zprávu napříč tvými kanály, MadHoney ten vzorec pozná a zasáhne - nahlásí to, kickne, dá do karantény s nutností se znovu ověřit, nebo zabanuje. Ty rozhoduješ, server po serveru.",
     "feat8H": "Záchranné brzdy",
-    "feat8P": "Když honeypot spustí víc než 5krát za 3 minuty, režim raidu kickuje místo banování a nepřidá nic na společný seznam, dokud to moderátor nepotvrdí - špatných pár minut na jednom serveru tak nikdy nemůže zabanovat nikoho v celé síti. Kontrola stavu tě navíc upozorní, když je funkce zapnutá, ale chybí jí potřebné oprávnění."
+    "feat8P": "Když honeypot spustí víc než 5krát za 3 minuty, režim raidu kickuje místo banování a nepřidá nic na společný seznam, dokud to moderátor nepotvrdí - špatných pár minut na jednom serveru tak nikdy nemůže zabanovat nikoho v celé síti. Kontrola stavu tě navíc upozorní, když je funkce zapnutá, ale chybí jí potřebné oprávnění.",
+    "costWorkers": "Placený Cloudflare Workers — nutný od chvíle, kdy databáze přerostla bezplatný limit čtení"
   }
 }

@@ -621,7 +621,7 @@
     "costTitle": "What it actually costs to run",
     "costPower": "Bare-metal electricity (MadHoney’s share, at residential rates)",
     "costFailover": "Cloud failover standby (kicks in if the bare-metal server goes down)",
-    "costCloudflare": "Cloudflare edge — Workers & D1 database (free at this scale; cost grows with the database)",
+    "costCloudflare": "Cloudflare D1 — metered reads and writes beyond the plan's allowance",
     "costDomain": "Domain & web infrastructure",
     "costTotal": "Total",
     "costNote": "Computed live from this instance’s real configuration — {watts} W of server share at {rate}/kWh. Hosting is donated by the maintainer; Ko-fi support goes directly toward these costs.",
@@ -644,6 +644,7 @@
     "feat7H": "Catches hijacked accounts",
     "feat7P": "A stolen account is already verified and already trusted, so no door check stops it. When one blasts the same message across your channels within seconds, MadHoney spots the pattern and acts - report it, kick, quarantine so they must re-verify, or ban. Your choice, per server.",
     "feat8H": "Safety rails",
-    "feat8P": "If the honeypot fires more than 5 times in 3 minutes, MadHoney starts raid mode. During raid mode, MadHoney kicks detected accounts instead of banning them. It does not add them to the universal ban list until a moderator confirms the incidents. The health check also identifies each enabled feature that does not have its required permission."
+    "feat8P": "If the honeypot fires more than 5 times in 3 minutes, MadHoney starts raid mode. During raid mode, MadHoney kicks detected accounts instead of banning them. It does not add them to the universal ban list until a moderator confirms the incidents. The health check also identifies each enabled feature that does not have its required permission.",
+    "costWorkers": "Cloudflare Workers Paid — needed once the database outgrew the free read allowance"
   }
 }

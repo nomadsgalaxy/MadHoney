@@ -621,7 +621,7 @@
     "costTitle": "Ce que ça coûte vraiment de faire tourner le bot",
     "costPower": "Électricité du serveur bare-metal (part de MadHoney, au tarif résidentiel)",
     "costFailover": "Serveur cloud de secours en veille (prend le relais si le serveur bare-metal tombe en panne)",
-    "costCloudflare": "Périphérie Cloudflare — Workers et base de données D1 (gratuit à cette échelle ; le coût augmente avec la base de données)",
+    "costCloudflare": "Cloudflare D1 — lectures et écritures facturées au-delà du quota du forfait",
     "costDomain": "Domaine et infrastructure web",
     "costTotal": "Total",
     "costNote": "Calculé en direct à partir de la configuration réelle de cette instance - une part serveur de {watts} W, à {rate}/kWh. L'hébergement est offert par le mainteneur ; les dons sur Ko-fi servent directement à couvrir ces coûts.",
@@ -644,6 +644,7 @@
     "feat7H": "Repère les comptes piratés",
     "feat7P": "Un compte volé est déjà vérifié et déjà digne de confiance, aucun contrôle à la porte ne l'arrête. Quand il balance le même message dans tous tes salons en quelques secondes, MadHoney reconnaît le schéma et agit : signaler, expulser, mettre en quarantaine pour forcer une nouvelle vérification, ou bannir. À toi de choisir, serveur par serveur.",
     "feat8H": "Freins de sécurité",
-    "feat8P": "Si le honeypot se déclenche plus de 5 fois en 3 minutes, le mode raid expulse au lieu de bannir et n'ajoute rien à la liste partagée avant confirmation d'un modérateur : quelques mauvaises minutes sur un serveur ne peuvent jamais bannir qui que ce soit sur tout le réseau. Le bilan de santé te prévient aussi quand une fonction est activée mais qu'il lui manque une permission nécessaire."
+    "feat8P": "Si le honeypot se déclenche plus de 5 fois en 3 minutes, le mode raid expulse au lieu de bannir et n'ajoute rien à la liste partagée avant confirmation d'un modérateur : quelques mauvaises minutes sur un serveur ne peuvent jamais bannir qui que ce soit sur tout le réseau. Le bilan de santé te prévient aussi quand une fonction est activée mais qu'il lui manque une permission nécessaire.",
+    "costWorkers": "Cloudflare Workers payant — nécessaire depuis que la base a dépassé le quota de lectures gratuit"
   }
 }

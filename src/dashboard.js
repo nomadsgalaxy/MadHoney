@@ -129,13 +129,16 @@ function costsWidget(dl) {
   try { c = JSON.parse(readFileSync(new URL('../costs.json', import.meta.url), 'utf8')); } catch { return ''; }
   const watts = Math.round((c.serverWatts ?? 0) * (c.share ?? 1));
   const power = (watts / 1000) * 24 * 30.44 * (c.kwhRate ?? 0); // avg hours per month
-  // The Cloudflare edge (Workers + D1) is free at this scale but D1 grows with
-  // the database, so it's a real line item (driven by costs.json like the rest)
-  // shown even at $0 — bump monthly.cloudflare when it crosses into paid and the
-  // total + chart follow. `always` keeps it visible where the others hide at $0.
+  // Two separate Cloudflare lines on purpose. `workers` is the flat Workers Paid
+  // subscription, which became necessary on 2026-09-06 when the 10-second
+  // re-hydrate outgrew D1's free 5M-rows/day read ceiling and took the bot down.
+  // `cloudflare` is METERED D1 usage on top of that, and is written automatically
+  // by d1cost.js — so nothing else may be parked in it or the next refresh
+  // overwrites it. `always` keeps the metered line visible even while it is $0.
   const items = [
     { l: t('landing.costPower', dl), v: power },
     { l: t('landing.costFailover', dl), v: c.monthly?.failover ?? 0 },
+    { l: t('landing.costWorkers', dl), v: c.monthly?.workers ?? 0 },
     { l: t('landing.costCloudflare', dl), v: c.monthly?.cloudflare ?? 0, always: true },
     { l: t('landing.costDomain', dl), v: c.monthly?.domain ?? 0 },
   ];

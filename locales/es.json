@@ -621,7 +621,7 @@
     "costTitle": "Lo que realmente cuesta mantenerlo en marcha",
     "costPower": "Electricidad del servidor bare-metal (la parte de MadHoney, a tarifa residencial)",
     "costFailover": "Respaldo en la nube en espera (entra en acción si el servidor bare-metal se cae)",
-    "costCloudflare": "Borde de Cloudflare — Workers y base de datos D1 (gratis a esta escala; el coste crece a medida que crece la base de datos)",
+    "costCloudflare": "Cloudflare D1 — lecturas y escrituras medidas por encima de la cuota del plan",
     "costDomain": "Dominio e infraestructura web",
     "costTotal": "Total",
     "costNote": "Calculado en vivo a partir de la configuración real de esta instancia — {watts} W de la parte del servidor a {rate}/kWh. El alojamiento lo dona el mantenedor; el apoyo en Ko-fi va directamente a cubrir estos costes.",
@@ -644,6 +644,7 @@
     "feat7H": "Detecta cuentas robadas",
     "feat7P": "Una cuenta robada ya está verificada y ya tiene tu confianza, así que ningún control en la puerta la detiene. Cuando lanza el mismo mensaje por todos tus canales en segundos, MadHoney reconoce el patrón y actúa: avisar, expulsar, poner en cuarentena para que tenga que verificarse de nuevo, o banear. Tú decides, en cada servidor.",
     "feat8H": "Frenos de seguridad",
-    "feat8P": "Si el honeypot se activa más de 5 veces en 3 minutos, el modo raid expulsa en vez de banear y no añade nada a la lista compartida hasta que un moderador lo confirme: unos malos minutos en un servidor nunca podrán banear a nadie en toda la red. La comprobación de estado también te avisa cuando una función está activada pero le falta un permiso que necesita."
+    "feat8P": "Si el honeypot se activa más de 5 veces en 3 minutos, el modo raid expulsa en vez de banear y no añade nada a la lista compartida hasta que un moderador lo confirme: unos malos minutos en un servidor nunca podrán banear a nadie en toda la red. La comprobación de estado también te avisa cuando una función está activada pero le falta un permiso que necesita.",
+    "costWorkers": "Cloudflare Workers de pago — necesario cuando la base de datos superó la cuota gratuita de lecturas"
   }
 }

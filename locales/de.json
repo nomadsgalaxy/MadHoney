@@ -621,7 +621,7 @@
     "costTitle": "Was der Betrieb wirklich kostet",
     "costPower": "Strom für den Bare-Metal-Server (MadHoneys Anteil, zu Haushaltsstrompreisen)",
     "costFailover": "Cloud-Failover in Bereitschaft (springt ein, wenn der Bare-Metal-Server ausfällt)",
-    "costCloudflare": "Cloudflare-Edge — Workers & D1-Datenbank (bei dieser Größenordnung kostenlos; die Kosten wachsen mit der Datenbank)",
+    "costCloudflare": "Cloudflare D1 — abgerechnete Lese- und Schreibvorgänge über dem Kontingent des Tarifs",
     "costDomain": "Domain & Web-Infrastruktur",
     "costTotal": "Gesamt",
     "costNote": "Live aus der tatsächlichen Konfiguration dieser Instanz berechnet — {watts} W Server-Anteil zu {rate}/kWh. Das Hosting spendet der Maintainer; Ko-fi-Unterstützung fließt direkt in diese Kosten.",
@@ -644,6 +644,7 @@
     "feat7H": "Erkennt gekaperte Konten",
     "feat7P": "Ein gestohlenes Konto ist schon verifiziert und geniesst schon Vertrauen, keine Kontrolle an der Tür hält es auf. Wenn es dieselbe Nachricht innerhalb von Sekunden in alle deine Kanäle schleudert, erkennt MadHoney das Muster und handelt - melden, kicken, in Quarantäne stellen, sodass eine erneute Verifizierung nötig ist, oder bannen. Deine Entscheidung, pro Server.",
     "feat8H": "Sicherheitsbremsen",
-    "feat8P": "Löst der Honeypot mehr als 5 Mal in 3 Minuten aus, kickt der Raid-Modus statt zu bannen und trägt nichts in die gemeinsame Liste ein, bis ein Moderator es bestätigt - ein paar schlechte Minuten auf einem Server können so niemals jemanden netzwerkweit bannen. Die Statusprüfung warnt dich außerdem, wenn eine Funktion aktiv ist, ihr aber eine nötige Berechtigung fehlt."
+    "feat8P": "Löst der Honeypot mehr als 5 Mal in 3 Minuten aus, kickt der Raid-Modus statt zu bannen und trägt nichts in die gemeinsame Liste ein, bis ein Moderator es bestätigt - ein paar schlechte Minuten auf einem Server können so niemals jemanden netzwerkweit bannen. Die Statusprüfung warnt dich außerdem, wenn eine Funktion aktiv ist, ihr aber eine nötige Berechtigung fehlt.",
+    "costWorkers": "Cloudflare Workers Paid — nötig, seit die Datenbank das kostenlose Leselimit überschritten hat"
   }
 }

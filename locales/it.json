@@ -621,7 +621,7 @@
     "costTitle": "Quanto costa davvero farlo girare",
     "costPower": "Elettricità del server bare-metal (la quota di MadHoney, a tariffe residenziali)",
     "costFailover": "Failover cloud in standby (subentra se il server bare-metal va offline)",
-    "costCloudflare": "Cloudflare edge — Workers e database D1 (gratis a questa scala; il costo cresce con il database)",
+    "costCloudflare": "Cloudflare D1 — letture e scritture a consumo oltre la soglia del piano",
     "costDomain": "Dominio e infrastruttura web",
     "costTotal": "Totale",
     "costNote": "Calcolato in tempo reale dalla configurazione reale di questa istanza — {watts} W di quota del server a {rate}/kWh. L'hosting è donato dal manutentore; il sostegno su Ko-fi va direttamente a coprire questi costi.",
@@ -644,6 +644,7 @@
     "feat7H": "Riconosce gli account rubati",
     "feat7P": "Un account rubato è già verificato e già considerato affidabile, nessun controllo all'ingresso lo ferma. Quando spara lo stesso messaggio in tutti i tuoi canali in pochi secondi, MadHoney riconosce lo schema e agisce: segnalare, espellere, mettere in quarantena così deve verificarsi di nuovo, o bannare. Scegli tu, server per server.",
     "feat8H": "Freni di sicurezza",
-    "feat8P": "Se l'honeypot scatta più di 5 volte in 3 minuti, la modalità raid espelle invece di bannare e non aggiunge nulla alla lista condivisa finché un moderatore non conferma: pochi minuti difficili su un server non possono mai bannare nessuno su tutta la rete. Il controllo di stato ti avvisa anche quando una funzione è attiva ma le manca un permesso necessario."
+    "feat8P": "Se l'honeypot scatta più di 5 volte in 3 minuti, la modalità raid espelle invece di bannare e non aggiunge nulla alla lista condivisa finché un moderatore non conferma: pochi minuti difficili su un server non possono mai bannare nessuno su tutta la rete. Il controllo di stato ti avvisa anche quando una funzione è attiva ma le manca un permesso necessario.",
+    "costWorkers": "Cloudflare Workers a pagamento — necessario da quando il database ha superato il limite gratuito di letture"
   }
 }
