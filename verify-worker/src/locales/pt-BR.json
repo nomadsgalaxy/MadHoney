@@ -106,7 +106,12 @@
     "staffRole": "**Cargo de equipe:** {role} - qualquer pessoa com este cargo pode postar no honeypot sem ser banida. O dono e qualquer pessoa com **Gerenciar Servidor** são sempre isentos; defina isto para moderadores que não têm essa permissão.",
     "logChannel": "**Canal de log:** {channel} - um canal só para a equipe; todo banimento por honeypot é reportado lá com um botão **Desbanir** caso alguém caia por acidente.",
     "phStaff": "Cargo de equipe - nunca pego na armadilha (opcional)…",
-    "phLog": "Canal de log para relatórios de banimento (opcional)…"
+    "phLog": "Canal de log para relatórios de banimento (opcional)…",
+    "crossNotices": "**Avisos de outros servidores:** {state} - publica no seu canal de log quando o MadHoney bane alguém aqui porque outro servidor o pegou (banimentos automáticos ao entrar e sincronizações da lista compartilhada). Suas próprias capturas, apelações e erros sempre são publicados.",
+    "crossOn": "ligados",
+    "crossOff": "desligados",
+    "btnCrossMute": "Silenciar avisos de outros servidores",
+    "btnCrossUnmute": "Mostrar avisos de outros servidores"
   },
   "deploy": {
     "title": "## Implantar o MadHoney",

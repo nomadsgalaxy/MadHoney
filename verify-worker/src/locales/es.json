@@ -106,7 +106,12 @@
     "staffRole": "**Rol de equipo:** {role} - cualquiera con este rol puede publicar en el honeypot sin ser baneado. El propietario y cualquiera con **Gestionar servidor** siempre están exentos; configura esto para los moderadores que no tengan ese permiso.",
     "logChannel": "**Canal de registro:** {channel} - un canal solo para el equipo; cada baneo del honeypot se informa ahí con un botón de **Desbanear** por si alguien cae en la trampa por accidente.",
     "phStaff": "Rol de equipo - nunca cae en la trampa (opcional)…",
-    "phLog": "Canal de registro para informes de baneos (opcional)…"
+    "phLog": "Canal de registro para informes de baneos (opcional)…",
+    "crossNotices": "**Avisos de otros servidores:** {state} - publica en tu canal de registro cuando MadHoney banea a alguien aquí porque otro servidor lo atrapó (baneos automáticos al unirse y sincronizaciones de la lista compartida). Tus propias capturas, apelaciones y errores siempre se publican.",
+    "crossOn": "activados",
+    "crossOff": "desactivados",
+    "btnCrossMute": "Silenciar avisos de otros servidores",
+    "btnCrossUnmute": "Mostrar avisos de otros servidores"
   },
   "deploy": {
     "title": "## Desplegar MadHoney",

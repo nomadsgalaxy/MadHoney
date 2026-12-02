@@ -106,7 +106,12 @@
     "staffRole": "**Rôle d'équipe :** {role} - toute personne ayant ce rôle peut publier dans le honeypot sans être bannie. Le propriétaire et toute personne ayant **Gérer le serveur** sont toujours exemptés ; définis ceci pour les modérateurs qui n'ont pas cette permission.",
     "logChannel": "**Salon de journal :** {channel} - un salon réservé à l'équipe ; chaque bannissement par honeypot y est signalé avec un bouton **Débannir** au cas où quelqu'un déclencherait le piège par accident.",
     "phStaff": "Rôle d'équipe - jamais piégé (facultatif)…",
-    "phLog": "Salon de journal pour les rapports de bannissement (facultatif)…"
+    "phLog": "Salon de journal pour les rapports de bannissement (facultatif)…",
+    "crossNotices": "**Avis venant d'autres serveurs :** {state} - publie dans ton salon de journal quand MadHoney bannit quelqu'un ici parce qu'un autre serveur l'a attrapé (bannissements automatiques à l'arrivée et synchronisations de la liste partagée). Tes propres captures, appels et erreurs sont toujours publiés.",
+    "crossOn": "activés",
+    "crossOff": "désactivés",
+    "btnCrossMute": "Masquer les avis des autres serveurs",
+    "btnCrossUnmute": "Afficher les avis des autres serveurs"
   },
   "deploy": {
     "title": "## Déployer MadHoney",

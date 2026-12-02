@@ -106,7 +106,12 @@
     "staffRole": "**Ruolo staff:** {role} - chiunque abbia questo ruolo può pubblicare nell'honeypot senza essere bannato. Il proprietario e chiunque abbia **Gestisci server** sono sempre esenti; imposta questo per i mod che non hanno quel permesso.",
     "logChannel": "**Canale di log:** {channel} - un canale riservato allo staff; ogni ban dell'honeypot viene segnalato lì con un pulsante **Sbanna** nel caso qualcuno ci finisca per sbaglio.",
     "phStaff": "Ruolo staff - mai intrappolato (opzionale)…",
-    "phLog": "Canale di log per i report dei ban (opzionale)…"
+    "phLog": "Canale di log per i report dei ban (opzionale)…",
+    "crossNotices": "**Avvisi da altri server:** {state} - pubblica nel tuo canale di log quando MadHoney banna qualcuno qui perché un altro server l'ha catturato (ban automatici all'ingresso e sincronizzazioni della lista condivisa). Le tue catture, i ricorsi e gli errori vengono sempre pubblicati.",
+    "crossOn": "attivi",
+    "crossOff": "disattivati",
+    "btnCrossMute": "Silenzia gli avvisi da altri server",
+    "btnCrossUnmute": "Mostra gli avvisi da altri server"
   },
   "deploy": {
     "title": "## Deploy di MadHoney",

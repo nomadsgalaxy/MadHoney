@@ -12,7 +12,8 @@
 //   import { owns, route as adminRoute } from './admin-mod.js';
 //   if (i.type === COMPONENT && owns(i)) return adminRoute(env, i);
 import { json, CB, message, update, plain, isManager, userId } from './respond.js';
-import { guildConfig, allGuilds, bansForUser, banEpochFromRows, appealableFromRows, logBan, claimAppeal, releaseAppeal, incidentForBan, resolveIncident } from './store.js';
+import { guildConfig, allGuilds, bansForUser, banEpochFromRows, appealableFromRows, logBan, claimAppeal, releaseAppeal, incidentForBan, originIncidentForBan, resolveIncident, userLedger } from './store.js';
+import { strandedBans, makeIncidentId } from '../../src/incident.js';
 import { unbanUser, banUser, deleteMessage, postMessage, createInvite, firstTextChannel, dmUser, dapi } from './rest.js';
 import { t } from './strings.js';
 
@@ -99,15 +100,48 @@ async function handleAppeal(env, i) {
   return json(CB.MESSAGE, plain(t('appeal.sent', loc, { guild: await guildName(env, gid) })));
 }
 
+// ---- lifting the copies of a reversed ban ----
+// Same rule as the bot's liftStranded (incident.strandedBans): once an incident
+// is resolved or undone in its origin, every ban-share/ban-sync copy of it comes
+// off, and an independent or newer ban stays. Runs after the interaction
+// response (waitUntil). Anything that fails here (rate limit, a server the bot
+// left) stays stranded in the ledger, and the bot's 10-minute sweep retries it.
+// Both sides may race to the same guild; the loser gets Unknown Ban and writes a
+// second unban row, which is harmless.
+export async function liftStrandedForUser(env, uid) {
+  const out = { lifted: 0, failed: [] };
+  for (const r of strandedBans(await userLedger(env, uid))) {
+    const res = await unbanUser(env, r.guildId, uid, 'MadHoney: the ban this came from was reversed in the origin server');
+    if (!res.ok && res.code !== 10026) { out.failed.push(`${r.guildId}: ${res.status} ${res.error}`); continue; } // 10026 Unknown Ban = already gone
+    await logBan(env, { id: uid, tag: r.tag, guildId: r.guildId, channel: '(incident-reversal)', at: new Date().toISOString(), unbanned: true, ...(r.incidentId ? { incidentId: r.incidentId } : {}) });
+    out.lifted++;
+  }
+  if (out.lifted) console.log(`[reversal] lifted ${out.lifted} propagated ban(s) for ${uid}`);
+  for (const f of out.failed) console.error(`[reversal] still banned, bot sweep will retry: ${f}`);
+  return out;
+}
+const liftLater = (env, ctx, uid) => {
+  const p = liftStrandedForUser(env, uid).catch((e) => console.error('[reversal] lift failed:', e?.message || e));
+  if (ctx?.waitUntil) ctx.waitUntil(p);
+  return p;
+};
+
 // ---- mh_unban_<uid> (Undo on a ban report) ----
-async function handleUnban(env, i) {
+async function handleUnban(env, i, ctx) {
   const uid = i.data.custom_id.slice('mh_unban_'.length);
   const gid = i.guild_id;
   const loc = (await guildConfig(env, gid)).locale;
+  // Undo in the server that CAUGHT them clears the incident network-wide,
+  // resolved before anything else so no sync re-spreads it mid-reversal.
+  // Undo of a ban-share/ban-sync copy stays local to this server.
+  const inc = await originIncidentForBan(env, uid, gid);
+  if (inc) await resolveIncident(env, inc, userTag(i));
   const res = await unbanUser(env, gid, uid, `MadHoney: unbanned by ${userTag(i)} via log channel`);
-  if (!res.ok) return message(t('reply.unbanFailed', loc, { error: res.error || res.status }));
+  // 404 = already unbanned by hand; still write the reversal row (same as Approve)
+  if (!res.ok && res.status !== 404) return message(t('reply.unbanFailed', loc, { error: res.error || res.status }));
   // reversal entry so ban-sharing servers stop acting on this ban
   await logBan(env, { id: uid, guildId: gid, channel: '(unban)', at: new Date().toISOString(), unbanned: true });
+  liftLater(env, ctx, uid);
   return update(i.message.content + '\n' + t('log.unbannedBy', loc, { mod: mention(i) }), { components: [] });
 }
 
@@ -118,7 +152,9 @@ async function handleReviewBan(env, i) {
   const deleteDays = Math.min(7, Math.max(0, cfg.banDeleteDays ?? 7));
   const res = await banUser(env, i.guild_id, uid, `MadHoney: approved from review by ${userTag(i)}`, deleteDays * 24 * 60 * 60);
   if (!res.ok) return message(t('reply.banFailed', cfg.locale, { error: res.error || res.status }));
-  await logBan(env, { id: uid, guildId: i.guild_id, channel: '(review-ban)', at: new Date().toISOString() });
+  // a review ban is an origin too: give it an incident so an appeal or Undo can lift its copies
+  const now = Date.now();
+  await logBan(env, { id: uid, guildId: i.guild_id, channel: '(review-ban)', at: new Date(now).toISOString(), incidentId: makeIncidentId(i.guild_id, uid, now) });
   // approved as spam -> remove the held trap post too (best-effort)
   if (msgId && cfg.honeypotChannelId) {
     try { await deleteMessage(env, cfg.honeypotChannelId, msgId); } catch { /* best-effort */ }
@@ -133,24 +169,25 @@ async function handleReviewDismiss(env, i) {
 }
 
 // ---- mh_appok_<gid>_<uid> (mod approves an appeal) ----
-async function handleAppOk(env, i) {
+async function handleAppOk(env, i, ctx) {
   const uid = i.data.custom_id.split('_')[3]; // mh, appok, gid, uid
   const gid = i.guild_id;
   const cfg = await guildConfig(env, gid);
   const loc = cfg.locale;
   // Capture the incident BEFORE the reversal flips the user's latest state.
   const inc = await incidentForBan(env, uid, gid);
+  // Resolve first, so no ban-sync or ban-share re-spreads the incident while the
+  // reversal runs. If the unban below fails, the button stays and a retry
+  // resolves again (harmless duplicate row).
+  if (inc) await resolveIncident(env, inc, userTag(i));
   const res = await unbanUser(env, gid, uid, `MadHoney: appeal approved by ${userTag(i)}`);
   // A 404 means they were already unbanned (e.g. a mod lifted it manually in
   // Discord) — still a success for the LEDGER, so we must not abort before the
   // reversal row (audit: "Approve after manual unban never writes reversal").
   if (!res.ok && res.status !== 404) return message(t('reply.unbanFailed', loc, { error: res.error || res.status }));
   await logBan(env, { id: uid, guildId: gid, channel: '(appeal-approved)', at: new Date().toISOString(), unbanned: true });
-  // Incident-scoped: clear it network-wide so ban-share/bansync stop re-applying
-  // it on rejoin (closes the permanent-lockout loop). NOTE: the proactive Discord
-  // unban in OTHER affected guilds is a follow-up (delegated bot job); today this
-  // guarantees no re-ban + full recovery of THIS guild.
-  if (inc) await resolveIncident(env, inc, userTag(i));
+  // then lift the copies ban-share/ban-sync already spread to other servers
+  liftLater(env, ctx, uid);
   // best-effort fresh single-use invite: prefer the verify channel, else any
   // viewable text channel (so an approved user still gets a re-invite).
   let invite = null;
@@ -187,14 +224,14 @@ async function handleAppNo(env, i) {
 // Appeal runs in a DM for the banned user (no manager gate, mirrors bot.js which
 // handles it before the admin gate). Everything else is a log-channel mod action
 // gated on Manage Server / Administrator.
-export async function route(env, i) {
+export async function route(env, i, ctx) {
   const cid = i.data.custom_id;
   if (cid.startsWith('mh_appeal_')) return handleAppeal(env, i);
   if (!isManager(i)) return message(t('reply.needManageServer', (await guildConfig(env, i.guild_id)).locale));
   if (cid.startsWith('mh_review_ban_')) return handleReviewBan(env, i);
   if (cid.startsWith('mh_review_dismiss_')) return handleReviewDismiss(env, i);
-  if (cid.startsWith('mh_unban_')) return handleUnban(env, i);
-  if (cid.startsWith('mh_appok_')) return handleAppOk(env, i);
+  if (cid.startsWith('mh_unban_')) return handleUnban(env, i, ctx);
+  if (cid.startsWith('mh_appok_')) return handleAppOk(env, i, ctx);
   if (cid.startsWith('mh_appno_')) return handleAppNo(env, i);
   return message(t('common.broke', (await guildConfig(env, i.guild_id)).locale)); // unreachable when gated by owns()
 }

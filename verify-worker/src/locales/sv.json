@@ -106,7 +106,12 @@
     "staffRole": "**Personalroll:** {role} - alla med den här rollen kan posta i honeypotten utan att bannas. Ägaren och alla med **Hantera server** är alltid undantagna; ställ in detta för moderatorer som inte har den behörigheten.",
     "logChannel": "**Loggkanal:** {channel} - en kanal endast för personal; varje honeypot-banning rapporteras där med en **Avbanna**-knapp ifall någon råkar utlösa den av misstag.",
     "phStaff": "Personalroll - fastnar aldrig (valfritt)…",
-    "phLog": "Loggkanal för banningrapporter (valfritt)…"
+    "phLog": "Loggkanal för banningrapporter (valfritt)…",
+    "crossNotices": "**Aviseringar från andra servrar:** {state} - postar i din loggkanal när MadHoney bannar någon här för att en annan server fångade dem (automatiska banningar vid anslutning och synkningar av den delade listan). Egna fångster, överklaganden och fel postas alltid.",
+    "crossOn": "på",
+    "crossOff": "av",
+    "btnCrossMute": "Tysta aviseringar från andra servrar",
+    "btnCrossUnmute": "Visa aviseringar från andra servrar"
   },
   "deploy": {
     "title": "## Driftsätt MadHoney",

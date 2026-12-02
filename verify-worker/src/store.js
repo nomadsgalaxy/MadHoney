@@ -7,7 +7,7 @@
 // at boot. For worker writes to reach the bot's live decisions, the bot must
 // periodically re-hydrate from D1 (see bot-side beat loop). Staleness is then
 // bounded by that interval (~10s), which is fine for config + ban-share.
-import { resolutionRow, incidentOf as incidentOfRows } from '../../src/incident.js';
+import { resolutionRow, incidentOf as incidentOfRows, originIncidentOf } from '../../src/incident.js';
 
 // ---- config ----
 export async function guildConfig(env, guildId) {
@@ -81,9 +81,26 @@ export async function logBan(env, entry) {
 export async function incidentForBan(env, userId, guildId) {
   return incidentOfRows(userId, guildId, await bansForUser(env, userId));
 }
+// The incident a user's current ban in `guildId` STARTED (the guild caught them),
+// or null when that ban is itself a ban-share/ban-sync copy. Undo resolves only
+// in the origin; Undo of a copy stays local.
+export async function originIncidentForBan(env, userId, guildId) {
+  return originIncidentOf(userId, guildId, await bansForUser(env, userId));
+}
+// A user's rows plus the resolution rows for their incidents. Resolution rows are
+// stored with user_id = incidentId (see logBan), so bansForUser alone misses
+// them. Both lookups hit idx_bans_user. Order of the resolution rows doesn't
+// matter to the incident fold.
+export async function userLedger(env, userId) {
+  const rows = await bansForUser(env, userId);
+  const incs = [...new Set(rows.map((r) => r.incidentId).filter(Boolean))];
+  if (!incs.length) return rows;
+  const { results } = await env.DB.prepare(`SELECT data FROM bans WHERE user_id IN (${incs.map(() => '?').join(',')}) AND guild_id='incident'`).bind(...incs).all();
+  return [...rows, ...results.map((r) => JSON.parse(r.data))];
+}
 // Resolve an incident network-wide: append one resolution row so ban-share and
-// bansync stop re-applying it (the proactive Discord unban across guilds is a
-// delegated bot job — see jobrunner 'resolve_incident').
+// bansync stop re-applying it. Lifting the copies already out there is
+// liftStrandedForUser in admin-mod.js, plus the bot's periodic sweep.
 export async function resolveIncident(env, incidentId, by) {
   if (!incidentId) return;
   await logBan(env, resolutionRow(incidentId, by, new Date().toISOString()));

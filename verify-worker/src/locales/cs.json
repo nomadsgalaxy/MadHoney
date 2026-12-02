@@ -71,7 +71,12 @@
     "staffRole": "**Role týmu:** {role} - kdokoli s touto rolí může psát do honeypotu, aniž by dostal ban. Vlastník a kdokoli s oprávněním **Spravovat server** jsou vždy vyňati; nastav ji pro moderátory, kteří toto oprávnění nemají.",
     "logChannel": "**Log kanál:** {channel} - kanál jen pro tým; každý ban z honeypotu se sem nahlásí s tlačítkem **Zrušit ban** pro případ, že by ho někdo spustil omylem.",
     "phStaff": "Role týmu - nikdy se nechytí do pasti (volitelné)…",
-    "phLog": "Log kanál pro hlášení banů (volitelné)…"
+    "phLog": "Log kanál pro hlášení banů (volitelné)…",
+    "crossNotices": "**Oznámení z jiných serverů:** {state} - píše do log kanálu, když tu MadHoney někoho zabanuje, protože ho chytil jiný server (automatické bany při připojení a synchronizace sdíleného seznamu). Vlastní úlovky, odvolání a chyby se píšou vždy.",
+    "crossOn": "zapnuto",
+    "crossOff": "vypnuto",
+    "btnCrossMute": "Ztlumit oznámení z jiných serverů",
+    "btnCrossUnmute": "Zobrazit oznámení z jiných serverů"
   },
   "deploy": {
     "title": "## Nasadit MadHoney",

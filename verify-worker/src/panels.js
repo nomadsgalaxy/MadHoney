@@ -117,6 +117,7 @@ export function morePanel(cfg = {}, guildId) { // eslint-disable-line no-unused-
   const loc = cfg.locale;
   const ns = t('common.notSet', loc);
   const sr = staffRoles(cfg);
+  const notices = cfg.crossServerNotices !== false; // on unless the server turned it off
   const staff = {
     type: ROLE_SELECT, custom_id: 'mh_staffrole', placeholder: t('more.phStaff', loc), min_values: 0, max_values: 25,
     ...(sr.length ? { default_values: sr.map((id) => ({ id, type: 'role' })) } : {}),
@@ -130,8 +131,10 @@ export function morePanel(cfg = {}, guildId) { // eslint-disable-line no-unused-
       t('more.title', loc),
       t('more.staffRole', loc, { role: sr.length ? sr.map((id) => `<@&${id}>`).join(' ') : ns }),
       t('more.logChannel', loc, { channel: cfg.logChannelId ? `<#${cfg.logChannelId}>` : ns }),
+      t('more.crossNotices', loc, { state: notices ? t('more.crossOn', loc) : t('more.crossOff', loc) }),
     ].join('\n'),
-    components: [{ type: ROW, components: [staff] }, { type: ROW, components: [logCh] }],
+    components: [{ type: ROW, components: [staff] }, { type: ROW, components: [logCh] },
+      { type: ROW, components: [{ type: BUTTON, style: STYLE.SECONDARY, custom_id: 'mh_xnotices', label: t(notices ? 'more.btnCrossMute' : 'more.btnCrossUnmute', loc) }] }],
     flags: EPHEMERAL,
   };
 }

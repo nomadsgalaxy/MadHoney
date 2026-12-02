@@ -106,7 +106,12 @@
     "staffRole": "**Staff role:** {role} - anyone with this role can post in the honeypot without being banned. The owner and anyone with **Manage Server** are always exempt; set this for mods who don't have that permission.",
     "logChannel": "**Log channel:** {channel} - a staff-only channel; every honeypot ban is reported there with an **Unban** button in case someone trips it by accident.",
     "phStaff": "Staff role - never trapped (optional)…",
-    "phLog": "Log channel for ban reports (optional)…"
+    "phLog": "Log channel for ban reports (optional)…",
+    "crossNotices": "**Notices from other servers:** {state} - posts in your log channel when MadHoney bans someone here because another server caught them (auto-bans on join and shared-list syncs). Your own catches, appeals and errors always post.",
+    "crossOn": "on",
+    "crossOff": "off",
+    "btnCrossMute": "Mute notices from other servers",
+    "btnCrossUnmute": "Show notices from other servers"
   },
   "deploy": {
     "title": "## Deploy MadHoney",

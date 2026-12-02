@@ -292,7 +292,7 @@ export default {
       // 3. admin setup/config (panels, selects, /madhoney subs)
       if (adminSetup.owns(i)) return await adminSetup.route(env, i);
       // 4. mod actions + appeals (review, unban, approve/deny)
-      if (adminMod.owns(i)) return await adminMod.route(env, i);
+      if (adminMod.owns(i)) return await adminMod.route(env, i, ctx);
       // unrecognized: acknowledge without changing anything
       return json(CB.MESSAGE, eph(t('common.broke', undefined)));
     } catch (e) {

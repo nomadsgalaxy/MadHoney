@@ -33,7 +33,7 @@ const HANDLED_SUBS = new Set(['setup', 'deploy', 'status', 'banshare', 'arm', 'd
 // swallow the delegated deploy-action buttons, unban, appeal + review handlers).
 const COMPONENT_IDS = new Set([
   'mh_role', 'mh_staffrole', 'mh_more', 'mh_logch', 'mh_verifych', 'mh_honeych',
-  'mh_text', 'mh_deploy_open',
+  'mh_text', 'mh_deploy_open', 'mh_xnotices',
 ]);
 const MODAL_ID = 'mh_text_modal';
 
@@ -161,6 +161,13 @@ async function handleComponent(env, i) {
     const cfg = await guildConfig(env, gid);
     const panel = morePanel(cfg, gid);
     return message(panel.content, { components: panel.components });
+  }
+
+  if (cid === 'mh_xnotices') {
+    // notices from other servers: on unless turned off (same field the dashboard sets)
+    const cfg = await saveGuild(env, gid, { crossServerNotices: (await guildConfig(env, gid)).crossServerNotices === false });
+    const panel = morePanel(cfg, gid);
+    return update(panel.content, { components: panel.components });
   }
 
   if (cid === 'mh_logch') {

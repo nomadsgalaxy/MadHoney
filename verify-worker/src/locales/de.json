@@ -106,7 +106,12 @@
     "staffRole": "**Team-Rolle:** {role} - wer diese Rolle hat, kann im Honeypot posten, ohne gebannt zu werden. Der Inhaber und alle mit **Server verwalten** sind immer ausgenommen; lege das für Mods fest, die diese Berechtigung nicht haben.",
     "logChannel": "**Log-Kanal:** {channel} - ein nur für das Team zugänglicher Kanal; jeder Honeypot-Bann wird dort mit einem **Entbannen**-Button gemeldet, falls jemand versehentlich hineintappt.",
     "phStaff": "Team-Rolle - nie in der Falle (optional)…",
-    "phLog": "Log-Kanal für Bann-Meldungen (optional)…"
+    "phLog": "Log-Kanal für Bann-Meldungen (optional)…",
+    "crossNotices": "**Meldungen aus anderen Servern:** {state} - postet in deinen Log-Kanal, wenn MadHoney hier jemanden bannt, weil ein anderer Server ihn gefangen hat (Auto-Banns beim Beitritt und Abgleiche mit der geteilten Liste). Eigene Fänge, Einsprüche und Fehler werden immer gepostet.",
+    "crossOn": "an",
+    "crossOff": "aus",
+    "btnCrossMute": "Meldungen aus anderen Servern stummschalten",
+    "btnCrossUnmute": "Meldungen aus anderen Servern anzeigen"
   },
   "deploy": {
     "title": "## MadHoney bereitstellen",

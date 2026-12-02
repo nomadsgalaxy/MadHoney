@@ -19,7 +19,11 @@ export async function banUser(env, g, u, reason, deleteSeconds = 0) {
 }
 export async function unbanUser(env, g, u, reason) {
   const r = await dapi(env, 'DELETE', `/guilds/${g}/bans/${u}`, undefined, reason);
-  return { ok: ok(r), status: r.status, error: ok(r) ? null : await r.text().catch(() => '') };
+  if (ok(r)) return { ok: true, status: r.status, error: null };
+  const error = await r.text().catch(() => '');
+  let code = null; // Discord JSON error code: 10026 Unknown Ban, 10004 Unknown Guild...
+  try { code = JSON.parse(error).code ?? null; } catch { /* not JSON */ }
+  return { ok: false, status: r.status, error, code };
 }
 export async function deleteMessage(env, ch, msgId) {
   return ok(await dapi(env, 'DELETE', `/channels/${ch}/messages/${msgId}`, undefined, 'MadHoney: removed trap post'));
