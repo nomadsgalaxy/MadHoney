@@ -19,8 +19,8 @@ notice.txt
 costs.json
 costs-history.jsonl
 
-# deployment-only verification worker (edge-served Discord interactions)
-verify-worker/
+# edge verification worker: tracked since 2026-12; only its local wrangler state stays out
+verify-worker/.wrangler/
 # deployment-only delegation runner (bot side of the edge worker; bot.js loads
 # it only if present, so the base build stays server-only)
 jobrunner.js
