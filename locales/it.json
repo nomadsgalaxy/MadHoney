@@ -115,7 +115,12 @@
     "staffRole": "**Ruolo staff:** {role} - chiunque abbia questo ruolo può pubblicare nell'honeypot senza essere bannato. Il proprietario e chiunque abbia **Gestisci server** sono sempre esenti; imposta questo per i mod che non hanno quel permesso.",
     "logChannel": "**Canale di log:** {channel} - un canale riservato allo staff; ogni ban dell'honeypot viene segnalato lì con un pulsante **Sbanna** nel caso qualcuno ci finisca per sbaglio.",
     "phStaff": "Ruolo staff - mai intrappolato (opzionale)…",
-    "phLog": "Canale di log per i report dei ban (opzionale)…"
+    "phLog": "Canale di log per i report dei ban (opzionale)…",
+    "crossNotices": "**Avvisi da altri server:** {state} - pubblica nel tuo canale di log quando MadHoney banna qualcuno qui perché un altro server l'ha catturato (ban automatici all'ingresso e sincronizzazioni della lista condivisa). Le tue catture, i ricorsi e gli errori vengono sempre pubblicati.",
+    "crossOn": "attivi",
+    "crossOff": "disattivati",
+    "btnCrossMute": "Silenzia gli avvisi da altri server",
+    "btnCrossUnmute": "Mostra gli avvisi da altri server"
   },
   "deploy": {
     "title": "## Deploy di MadHoney",
@@ -260,6 +265,8 @@
       "cardAccessSub": "Chi può gestire MadHoney qui e la lingua che parla.",
       "requireVerifyShort": "Nasconde l'honeypot dietro il ruolo verificato, così i bot sono gli unici account che possono trovarlo.",
       "applyListShort": "Banna automaticamente gli spammer catturati dagli altri server MadHoney quando entrano qui.",
+      "crossNotices": "Pubblica avvisi sui ban che arrivano da altri server",
+      "crossNoticesShort": "Disattivalo per tenere fuori dal canale di log i ban automatici all'ingresso e le sincronizzazioni della lista condivisa. Nasconde solo gli avvisi: la lista condivisa si applica comunque se è ATTIVA, e le tue catture, i ricorsi e gli errori vengono sempre pubblicati.",
       "letAppealShort": "Gli utenti bannati possono fare ricorso via DM; le richieste arrivano nel tuo canale di log con i pulsanti Approva / Rifiuta.",
       "learnMore": "Scopri di più",
       "saveHoneypot": "Salva honeypot",

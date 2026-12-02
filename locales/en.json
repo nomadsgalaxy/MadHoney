@@ -115,7 +115,12 @@
     "staffRole": "**Staff role:** {role} - anyone with this role can post in the honeypot without being banned. The owner and anyone with **Manage Server** are always exempt; set this for mods who don't have that permission.",
     "logChannel": "**Log channel:** {channel} - a staff-only channel; every honeypot ban is reported there with an **Unban** button in case someone trips it by accident.",
     "phStaff": "Staff role - never trapped (optional)…",
-    "phLog": "Log channel for ban reports (optional)…"
+    "phLog": "Log channel for ban reports (optional)…",
+    "crossNotices": "**Notices from other servers:** {state} - posts in your log channel when MadHoney bans someone here because another server caught them (auto-bans on join and shared-list syncs). Your own catches, appeals and errors always post.",
+    "crossOn": "on",
+    "crossOff": "off",
+    "btnCrossMute": "Mute notices from other servers",
+    "btnCrossUnmute": "Show notices from other servers"
   },
   "deploy": {
     "title": "## Deploy MadHoney",
@@ -260,6 +265,8 @@
       "cardAccessSub": "Who can manage MadHoney here, and the language it speaks.",
       "requireVerifyShort": "Hides the honeypot behind the verified role, so bots are the only accounts that can find it.",
       "applyListShort": "Auto-bans spammers caught by other MadHoney servers when they join here.",
+      "crossNotices": "Post notices about bans that come from other servers",
+      "crossNoticesShort": "Turn this off to keep auto-bans on join and shared-list syncs out of your log channel. It only hides the notices: the shared list still applies if it's ON, and your own catches, appeals and errors always post.",
       "letAppealShort": "Banned users can appeal by DM; requests land in your log channel with Approve / Deny buttons.",
       "learnMore": "Learn more",
       "saveHoneypot": "Save honeypot",

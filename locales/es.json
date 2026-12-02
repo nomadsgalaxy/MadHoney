@@ -115,7 +115,12 @@
     "staffRole": "**Rol de equipo:** {role} - cualquiera con este rol puede publicar en el honeypot sin ser baneado. El propietario y cualquiera con **Gestionar servidor** siempre están exentos; configura esto para los moderadores que no tengan ese permiso.",
     "logChannel": "**Canal de registro:** {channel} - un canal solo para el equipo; cada baneo del honeypot se informa ahí con un botón de **Desbanear** por si alguien cae en la trampa por accidente.",
     "phStaff": "Rol de equipo - nunca cae en la trampa (opcional)…",
-    "phLog": "Canal de registro para informes de baneos (opcional)…"
+    "phLog": "Canal de registro para informes de baneos (opcional)…",
+    "crossNotices": "**Avisos de otros servidores:** {state} - publica en tu canal de registro cuando MadHoney banea a alguien aquí porque otro servidor lo atrapó (baneos automáticos al unirse y sincronizaciones de la lista compartida). Tus propias capturas, apelaciones y errores siempre se publican.",
+    "crossOn": "activados",
+    "crossOff": "desactivados",
+    "btnCrossMute": "Silenciar avisos de otros servidores",
+    "btnCrossUnmute": "Mostrar avisos de otros servidores"
   },
   "deploy": {
     "title": "## Desplegar MadHoney",
@@ -260,6 +265,8 @@
       "cardAccessSub": "Quién puede gestionar MadHoney aquí y el idioma en el que habla.",
       "requireVerifyShort": "Oculta el honeypot tras el rol de verificado, de modo que los bots son las únicas cuentas que pueden encontrarlo.",
       "applyListShort": "Banea automáticamente a los spammers capturados por otros servidores de MadHoney cuando se unen aquí.",
+      "crossNotices": "Publicar avisos de baneos que vienen de otros servidores",
+      "crossNoticesShort": "Desactívalo para que los baneos automáticos al unirse y las sincronizaciones de la lista compartida no aparezcan en tu canal de registro. Solo oculta los avisos: la lista compartida se sigue aplicando si está ACTIVADA, y tus propias capturas, apelaciones y errores siempre se publican.",
       "letAppealShort": "Los usuarios baneados pueden apelar por MD; las solicitudes llegan a tu canal de registro con botones de Aprobar / Denegar.",
       "learnMore": "Más información",
       "saveHoneypot": "Guardar honeypot",

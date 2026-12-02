@@ -71,7 +71,12 @@
     "staffRole": "**Role týmu:** {role} - kdokoli s touto rolí může psát do honeypotu, aniž by dostal ban. Vlastník a kdokoli s oprávněním **Spravovat server** jsou vždy vyňati; nastav ji pro moderátory, kteří toto oprávnění nemají.",
     "logChannel": "**Log kanál:** {channel} - kanál jen pro tým; každý ban z honeypotu se sem nahlásí s tlačítkem **Zrušit ban** pro případ, že by ho někdo spustil omylem.",
     "phStaff": "Role týmu - nikdy se nechytí do pasti (volitelné)…",
-    "phLog": "Log kanál pro hlášení banů (volitelné)…"
+    "phLog": "Log kanál pro hlášení banů (volitelné)…",
+    "crossNotices": "**Oznámení z jiných serverů:** {state} - píše do log kanálu, když tu MadHoney někoho zabanuje, protože ho chytil jiný server (automatické bany při připojení a synchronizace sdíleného seznamu). Vlastní úlovky, odvolání a chyby se píšou vždy.",
+    "crossOn": "zapnuto",
+    "crossOff": "vypnuto",
+    "btnCrossMute": "Ztlumit oznámení z jiných serverů",
+    "btnCrossUnmute": "Zobrazit oznámení z jiných serverů"
   },
   "deploy": {
     "title": "## Nasadit MadHoney",
@@ -260,6 +265,8 @@
       "cardAccessSub": "Kdo tady může MadHoney spravovat a jakým jazykem mluví.",
       "requireVerifyShort": "Skryje honeypot za roli ověřeného, takže boti jsou jediné účty, které ho najdou.",
       "applyListShort": "Automaticky zabanuje spammery chycené jinými servery MadHoney, jakmile se sem připojí.",
+      "crossNotices": "Psát oznámení o banech, které přicházejí z jiných serverů",
+      "crossNoticesShort": "Vypněte, aby se automatické bany při připojení a synchronizace sdíleného seznamu neobjevovaly v log kanálu. Skryje to jen oznámení: sdílený seznam dál platí, pokud je ZAPNUTÝ, a vlastní úlovky, odvolání a chyby se píšou vždy.",
       "letAppealShort": "Zabanovaní uživatelé se mohou odvolat přes DM; žádosti dorazí do tvého log kanálu s tlačítky Schválit / Zamítnout.",
       "learnMore": "Zjistit více",
       "saveHoneypot": "Uložit honeypot",

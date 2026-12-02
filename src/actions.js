@@ -4,7 +4,7 @@
 import { PermissionFlagsBits, ChannelType, OverwriteType, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } from 'discord.js';
 import { createHash, randomBytes } from 'node:crypto';
 import { renderBanner, DEFAULT_BANNER, creditSuffix } from './banner.js';
-import { resolvedIncidents } from './incident.js';
+import { shareContext, isShareable, strandedBans, PROPAGATED } from './incident.js';
 import { honeypotMode } from './trap.js';
 import { compromisedSettings } from './compromised.js';
 import { raidSettings } from './raid.js';
@@ -1039,6 +1039,49 @@ export async function grandfather(guild, cfg, progress = {}, loc = cfg?.locale) 
   return t('dash.act.gfDone', loc, { role: role.name, added: progress.added, skipped: progress.skipped, failedPart: failures.length ? t('dash.act.gfFailed', loc, { n: failures.length, role: role.name, list: failures.slice(0, 5).join(', ') }) : '' });
 }
 
+// ---------- incident reversal ----------
+
+// Lift propagated bans whose reason is gone (incident.strandedBans): an appeal
+// was approved, or the origin server undid its catch. Runs right after a
+// reversal, before every auto ban-sync pass and on a short timer, so the ledger
+// doubles as the retry queue: a guild that failed (rate limit, missing Ban
+// Members, bot offline, edge-worker approval the bot only saw on hydrate) keeps
+// its stranded row until a later pass writes the unban. Single-flight: a call
+// that lands mid-run gets one more full pass instead of a parallel one.
+let liftRun = null, liftAgain = false;
+export function liftStranded(client) {
+  if (liftRun) { liftAgain = true; return liftRun; }
+  liftRun = (async () => {
+    let res;
+    do { liftAgain = false; res = await liftOnce(client); } while (liftAgain);
+    return res;
+  })().finally(() => { liftRun = null; });
+  return liftRun;
+}
+
+async function liftOnce(client) {
+  const res = { lifted: 0, failed: [], absent: 0 };
+  for (const r of strandedBans(bans())) {
+    const guild = client.guilds.cache.get(r.guildId);
+    if (!guild) { res.absent++; continue; } // bot not in that server (now) - stays pending
+    // Re-check against the live ledger: a newer ban for a different incident,
+    // or another pass, may have changed this (user, guild) since we listed it.
+    const ctx = shareContext(bans());
+    const cur = ctx.latest.get(`${r.id}:${r.guildId}`);
+    if (!cur || cur.unbanned || !PROPAGATED.has(cur.channel) || isShareable(cur, ctx)) continue;
+    try {
+      await guild.bans.remove(r.id, 'MadHoney: the ban this came from was reversed in the origin server');
+    } catch (e) {
+      if (e.code !== 10026) { res.failed.push(`${guild.name} (${r.guildId}): ${e.message}`); continue; } // 10026 Unknown Ban = already gone
+    }
+    logBan({ id: r.id, tag: cur.tag, guildId: r.guildId, channel: '(incident-reversal)', at: new Date().toISOString(), unbanned: true, ...(cur.incidentId ? { incidentId: cur.incidentId } : {}) });
+    res.lifted++;
+  }
+  if (res.lifted) console.log(`[reversal] lifted ${res.lifted} propagated ban(s)`);
+  for (const f of res.failed) console.error(`[reversal] still banned, will retry: ${f}`);
+  return res;
+}
+
 // Ban from List: proactively ban every user on the active shared list (bans
 // from OTHER sharing servers that weren't undone), instead of waiting for
 // them to join. Requires ban sharing to be ON for this server.
@@ -1048,19 +1091,14 @@ export async function syncBans(guild, cfg, progress = {}, loc = cfg?.locale) {
   if (!me.permissions.has(PermissionFlagsBits.BanMembers)) throw new Error(t('dash.act.sbNoBan', loc));
   saveGuild(guild.id, { banSyncPending: true }); // resumable across restarts (see ClientReady)
 
-  // universal list: latest state per (user, guild); an unban reverses the entry
-  const allRows = bans();
-  const resolved = resolvedIncidents(allRows); // incidents cleared by an approved appeal
-  const perGuild = new Map();
-  for (const b of allRows) {
-    if (b.guildId !== guild.id) perGuild.set(`${b.id}:${b.guildId}`, b);
-  }
-  const pool = new Map(); // userId -> { tag, incidentId }
-  for (const b of perGuild.values()) {
-    if (b.unbanned) continue;
-    if (b.noShare) continue; // origin (ungated + no verification) opted out of contributing to the shared list
-    if (b.incidentId && resolved.has(b.incidentId)) continue; // appeal cleared it network-wide
-    pool.set(b.id, { tag: b.tag, incidentId: b.incidentId }); // last writer wins; fine for the tag
+  // universal list: every other guild's latest row that is still shareable
+  // (not unbanned, not noShare, incident not lifted, legacy chain still has a
+  // live origin - see incident.isShareable)
+  let ctx = shareContext(bans());
+  const pool = new Map(); // userId -> { tag, incidentId, src }
+  for (const b of ctx.latest.values()) {
+    if (b.guildId === guild.id || !isShareable(b, ctx)) continue;
+    pool.set(b.id, { tag: b.tag, incidentId: b.incidentId, src: `${b.id}:${b.guildId}` }); // last writer wins; fine for the tag
   }
 
   // ponytail: bans.fetch caps at 1000 entries; paginate if a server ever exceeds it
@@ -1077,11 +1115,16 @@ export async function syncBans(guild, cfg, progress = {}, loc = cfg?.locale) {
     else targets.push([id, info]);
   }
   const CONCURRENCY = 10;
-  let i = 0;
+  let i = 0, ctxAt = Date.now();
   const bannedTags = [];
   const worker = async () => {
     while (i < targets.length) {
       const [id, info] = targets[i++];
+      // A reversal may have lifted this incident since the pool was built.
+      // Refresh at most every 2s so a big sync doesn't re-fold the ledger per user.
+      if (Date.now() - ctxAt > 2000) { ctx = shareContext(bans()); ctxAt = Date.now(); }
+      const src = ctx.latest.get(info.src);
+      if (!src || !isShareable(src, ctx)) { progress.skipped++; progress.done++; continue; }
       try {
         await guild.bans.create(id, { reason: 'MadHoney: synced from the shared ban list' });
         logBan({ id, tag: info.tag, guildId: guild.id, channel: '(ban-sync)', at: new Date().toISOString(), incidentId: info.incidentId });
@@ -1094,7 +1137,7 @@ export async function syncBans(guild, cfg, progress = {}, loc = cfg?.locale) {
   saveGuild(guild.id, { banSyncPending: false });
   // Tell the mod log channel what was banned from the shared list. ONE summary,
   // never per-user - a sync can ban dozens at once. Lists tags when few.
-  if (progress.added > 0 && cfg.logChannelId) {
+  if (progress.added > 0 && cfg.logChannelId && cfg.crossServerNotices !== false) {
     const listPart = bannedTags.length <= 15 ? '\n' + bannedTags.map((tag) => `• ${tag}`).join('\n') : '';
     try {
       const log = await guild.channels.fetch(cfg.logChannelId);
