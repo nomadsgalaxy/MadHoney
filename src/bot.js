@@ -20,8 +20,8 @@ import { renderBanner, DEFAULT_BANNER, FONTS } from './banner.js';
 // the same exports (defaults to the plain file store).
 const store = await import(process.env.MADHONEY_STORE ?? './store.js');
 const { getGuild, saveGuild, logBan, bans, bannedElsewhere, appealableGuildIds, banEpoch, hasAppealed, recordAppeal, reBanSource, incidentOf, resolveIncident } = store;
-import { makeIncidentId } from './incident.js';
-import { postVerifyPanel, postBanner, refreshVerifyPanel, refreshBanner, gateChannels, gateNewChannel, ungateChannels, grandfather, syncBans, dropStrayVerifiedRole, explainError, roleColorMap, DEFAULT_VERIFY_TEXT } from './actions.js';
+import { makeIncidentId, originIncidentOf } from './incident.js';
+import { postVerifyPanel, postBanner, refreshVerifyPanel, refreshBanner, gateChannels, gateNewChannel, ungateChannels, grandfather, syncBans, liftStranded, dropStrayVerifiedRole, explainError, roleColorMap, DEFAULT_VERIFY_TEXT } from './actions.js';
 import { startDashboard } from './dashboard.js';
 import { t } from './i18n.js';
 
@@ -301,13 +301,17 @@ function morePanel(guild) {
   if (sr.length) staff.setDefaultRoles(...sr);
   const logCh = new ChannelSelectMenuBuilder().setCustomId('mh_logch').setPlaceholder(t('more.phLog', loc)).setChannelTypes(ChannelType.GuildText);
   if (cfg.logChannelId) logCh.setDefaultChannels(cfg.logChannelId);
+  const notices = cfg.crossServerNotices !== false; // on unless the server turned it off
   return {
     content: [
       t('more.title', loc),
       t('more.staffRole', loc, { role: sr.length ? sr.map((id) => `<@&${id}>`).join(' ') : ns }),
       t('more.logChannel', loc, { channel: cfg.logChannelId ? `<#${cfg.logChannelId}>` : ns }),
+      t('more.crossNotices', loc, { state: notices ? t('more.crossOn', loc) : t('more.crossOff', loc) }),
     ].join('\n'),
-    components: [new ActionRowBuilder().addComponents(staff), new ActionRowBuilder().addComponents(logCh)],
+    components: [new ActionRowBuilder().addComponents(staff), new ActionRowBuilder().addComponents(logCh),
+      new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('mh_xnotices')
+        .setLabel(t(notices ? 'more.btnCrossMute' : 'more.btnCrossUnmute', loc)).setStyle(ButtonStyle.Secondary))],
     ...EPH,
   };
 }
@@ -607,6 +611,10 @@ client.on(Events.InteractionCreate, async (i) => {
       return i.update(morePanel(i.guild));
     }
     if (i.isButton() && i.customId === 'mh_more') return i.reply(morePanel(i.guild));
+    if (i.isButton() && i.customId === 'mh_xnotices') {
+      saveGuild(i.guildId, { crossServerNotices: getGuild(i.guildId)?.crossServerNotices === false, ...actorPatch(i, 'crossServerNotices') });
+      return i.update(morePanel(i.guild));
+    }
     if (i.isChannelSelectMenu() && i.customId === 'mh_logch') {
       saveGuild(i.guildId, { logChannelId: i.values[0], ...actorPatch(i, 'logChannel') });
       return i.update(morePanel(i.guild));
@@ -626,13 +634,19 @@ client.on(Events.InteractionCreate, async (i) => {
     if (i.isButton() && i.customId.startsWith('mh_unban_')) {
       const userId = i.customId.slice('mh_unban_'.length);
       const uloc = getGuild(i.guildId)?.locale;
+      // Undo in the server that CAUGHT them clears the incident network-wide,
+      // resolved before anything else so no sync re-spreads it mid-reversal.
+      // Undo of a ban-share/ban-sync row stays local to this server.
+      const inc = originIncidentOf(userId, i.guildId, bans());
+      if (inc) resolveIncident(inc, i.user.tag);
       try {
         await i.guild.bans.remove(userId, `MadHoney: unbanned by ${i.user.tag} via log channel`);
       } catch (e) {
-        return i.reply({ content: t('reply.unbanFailed', uloc, { error: e.message }), ...EPH });
+        if (e.code !== 10026) return i.reply({ content: t('reply.unbanFailed', uloc, { error: e.message }), ...EPH });
       }
       // reversal entry so ban-sharing servers stop acting on this ban
       logBan({ id: userId, guildId: i.guildId, channel: '(unban)', at: new Date().toISOString(), unbanned: true });
+      liftStranded(client).catch((e) => console.error('[reversal] sweep failed:', e.message));
       return i.update({
         content: i.message.content + '\n' + t('log.unbannedBy', uloc, { mod: `${i.user}` }),
         components: [],
@@ -650,7 +664,8 @@ client.on(Events.InteractionCreate, async (i) => {
       } catch (e) {
         return i.reply({ content: t('reply.banFailed', cfg.locale, { error: e.message }), ...EPH });
       }
-      logBan({ id: userId, guildId: i.guildId, channel: '(review-ban)', at: new Date().toISOString() });
+      const now = Date.now(); // a review ban is an origin too: give it an incident so an appeal or Undo can lift its propagations
+      logBan({ id: userId, guildId: i.guildId, channel: '(review-ban)', at: new Date(now).toISOString(), incidentId: makeIncidentId(i.guildId, userId, now) });
       // approved as spam -> remove the held trap post too (best-effort)
       if (msgId && cfg.honeypotChannelId) {
         i.guild.channels.fetch(cfg.honeypotChannelId).then((ch) => ch.messages.delete(msgId)).catch(() => {});
@@ -666,15 +681,20 @@ client.on(Events.InteractionCreate, async (i) => {
       const [, , , uid] = i.customId.split('_'); // mh_appok_{gid}_{uid}
       // Capture the incident before the reversal flips the user's latest state.
       const inc = incidentOf(uid, i.guildId);
+      // Resolve first, so no ban-sync or ban-share re-spreads the incident while
+      // the reversal runs. If the unban below fails, the button stays and a retry
+      // resolves again (harmless duplicate row).
+      if (inc) resolveIncident(inc, i.user.tag);
       try {
         await i.guild.bans.remove(uid, `MadHoney: appeal approved by ${i.user.tag}`);
       } catch (e) {
         // Unknown Ban (10026) = already unbanned manually; still write the
-        // reversal + resolve so they leave the universal list (audit fix).
+        // reversal so they leave the universal list (audit fix).
         if (e.code !== 10026) return i.reply({ content: t('reply.unbanFailed', getGuild(i.guildId)?.locale, { error: e.message }), ...EPH });
       }
       logBan({ id: uid, guildId: i.guildId, channel: '(appeal-approved)', at: new Date().toISOString(), unbanned: true });
-      if (inc) resolveIncident(inc, i.user.tag); // clear the incident network-wide
+      // then lift the copies ban-share/ban-sync already spread to other servers
+      liftStranded(client).catch((e) => console.error('[reversal] sweep failed:', e.message));
       let invite = null;
       try {
         const cfg = getGuild(i.guildId) ?? {};
@@ -1139,6 +1159,7 @@ async function enforceBanList(guild, user, cfg) {
     return false;
   }
   sweepStragglers(guild, user.id).catch(() => {}); // catch anything the purge raced past
+  if (cfg.crossServerNotices === false) return true; // server muted notices that start in other servers
   await logSend(guild, cfg, {
     content: [
       t('log.banshareReport', cfg.locale),
@@ -1302,6 +1323,7 @@ client.once(Events.ClientReady, async (c) => {
   // list can't gang up on the per-guild ban rate limit.
   const SYNC_EVERY_MS = 6 * 60 * 60 * 1000;
   const autoSync = async () => {
+    await liftStranded(c).catch((e) => console.error('[reversal] sweep failed:', e.message)); // never re-sync a lifted incident
     for (const guild of c.guilds.cache.values()) {
       const gcfg = getGuild(guild.id);
       if (!gcfg?.banShare) continue;
@@ -1318,6 +1340,15 @@ client.once(Events.ClientReady, async (c) => {
   };
   // First pass 5 min after boot (let caches + boot jobs settle), then on the interval.
   setTimeout(() => { autoSync(); setInterval(autoSync, SYNC_EVERY_MS).unref?.(); }, 5 * 60 * 1000).unref?.();
+
+  // Retry pending reversals well before the next 6h sync: a guild that failed
+  // (rate limit, missing permission) or an edge-approved appeal the bot only saw
+  // on hydrate gets its propagated bans lifted within ~10 min. Cheap when idle:
+  // one ledger fold, no Discord calls unless something is stranded.
+  setTimeout(() => {
+    const lift = () => liftStranded(c).catch((e) => console.error('[reversal] sweep failed:', e.message));
+    lift(); setInterval(lift, 10 * 60 * 1000).unref?.();
+  }, 60 * 1000).unref?.();
 
   // Daily trap-feed report: check ~2 min after boot, then hourly. maybeDailyReport
   // self-dedupes against the channel, so hourly checks post at most once per day.

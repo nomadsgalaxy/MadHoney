@@ -115,7 +115,12 @@
     "staffRole": "**Staff role:** {role} - anyone with this role can post in the honeypot without being banned. The owner and anyone with **Manage Server** are always exempt; set this for mods who don't have that permission.",
     "logChannel": "**Log channel:** {channel} - a staff-only channel; every honeypot ban is reported there with an **Unban** button in case someone trips it by accident.",
     "phStaff": "Staff role - never trapped (optional)…",
-    "phLog": "Log channel for ban reports (optional)…"
+    "phLog": "Log channel for ban reports (optional)…",
+    "crossNotices": "**Notices from other servers:** {state} - posts in your log channel when MadHoney bans someone here because another server caught them (auto-bans on join and shared-list syncs). Your own catches, appeals and errors always post.",
+    "crossOn": "on",
+    "crossOff": "off",
+    "btnCrossMute": "Mute notices from other servers",
+    "btnCrossUnmute": "Show notices from other servers"
   },
   "deploy": {
     "title": "## Deploy MadHoney",
@@ -260,6 +265,8 @@
       "cardAccessSub": "Who can manage MadHoney here, and the language it speaks.",
       "requireVerifyShort": "Hides the honeypot behind the verified role, so bots are the only accounts that can find it.",
       "applyListShort": "Auto-bans spammers caught by other MadHoney servers when they join here.",
+      "crossNotices": "Post notices about bans that come from other servers",
+      "crossNoticesShort": "Turn this off to keep auto-bans on join and shared-list syncs out of your log channel. It only hides the notices: the shared list still applies if it's ON, and your own catches, appeals and errors always post.",
       "letAppealShort": "Banned users can appeal by DM; requests land in your log channel with Approve / Deny buttons.",
       "learnMore": "Learn more",
       "saveHoneypot": "Save honeypot",
@@ -621,7 +628,7 @@
     "costTitle": "What it actually costs to run",
     "costPower": "Bare-metal electricity (MadHoney’s share, at residential rates)",
     "costFailover": "Cloud failover standby (kicks in if the bare-metal server goes down)",
-    "costCloudflare": "Cloudflare edge — Workers & D1 database (free at this scale; cost grows with the database)",
+    "costCloudflare": "Cloudflare D1 — metered reads and writes beyond the plan's allowance",
     "costDomain": "Domain & web infrastructure",
     "costTotal": "Total",
     "costNote": "Computed live from this instance’s real configuration — {watts} W of server share at {rate}/kWh. Hosting is donated by the maintainer; Ko-fi support goes directly toward these costs.",
@@ -644,6 +651,7 @@
     "feat7H": "Catches hijacked accounts",
     "feat7P": "A stolen account is already verified and already trusted, so no door check stops it. When one blasts the same message across your channels within seconds, MadHoney spots the pattern and acts - report it, kick, quarantine so they must re-verify, or ban. Your choice, per server.",
     "feat8H": "Safety rails",
-    "feat8P": "If the honeypot fires more than 5 times in 3 minutes, MadHoney starts raid mode. During raid mode, MadHoney kicks detected accounts instead of banning them. It does not add them to the universal ban list until a moderator confirms the incidents. The health check also identifies each enabled feature that does not have its required permission."
+    "feat8P": "If the honeypot fires more than 5 times in 3 minutes, MadHoney starts raid mode. During raid mode, MadHoney kicks detected accounts instead of banning them. It does not add them to the universal ban list until a moderator confirms the incidents. The health check also identifies each enabled feature that does not have its required permission.",
+    "costWorkers": "Cloudflare Workers Paid — needed once the database outgrew the free read allowance"
   }
 }

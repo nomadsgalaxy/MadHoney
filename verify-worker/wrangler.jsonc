@@ -1,0 +1,34 @@
+{
+  // MadHoney edge verification worker. Deploy from this dir: `wrangler deploy`.
+  // Secrets (set once, not in this file):
+  //   wrangler secret put DISCORD_TOKEN        (bot token, for granting the role)
+  //   wrangler secret put DISCORD_PUBLIC_KEY   (app Public Key, for request verification)
+  // After deploy, set the Discord app's "Interactions Endpoint URL" to this
+  // worker's URL + nothing (root). NOTE: that is app-global — see the cutover plan.
+  "name": "madhoney-verify",
+  "main": "src/index.js",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    // dashboard base URL for the setup/deploy panel links (panels.js dashLink).
+    // Not a secret. If unset, panels fall back to the plain "the web dashboard" text.
+    "PUBLIC_URL": "https://madhoney.nomadsgalaxy.com"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "madhoney", "database_id": "7b0f03fb-603f-40a9-802c-7dbc922200ce" }
+  ],
+  // No KV binding on purpose. Pending captcha state used to live in KV until its
+  // free-tier cap (1,000 writes AND 1,000 deletes/day) took verification down
+  // network-wide at ~300 members/day; it is in the D1 `pending` table now.
+  //
+  // KEEP the namespace (madhoney-verify-pending, 2cd382848d79436088f071d61fca75aa).
+  // It costs nothing while unbound, and it is the natural home for the one piece of
+  // edge resilience still missing: guildConfig() reads D1 on every interaction, so a
+  // D1 outage stops verification even though nothing here touches the main server.
+  // Caching config in KV (reads are 100k/day free, and config changes rarely) would
+  // close that gap. Moving pending state here again would not - it would just
+  // reinstate the write cap.
+  "rules": [
+    { "type": "Data", "globs": ["**/*.ttf"], "fallthrough": true }
+  ]
+}

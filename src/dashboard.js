@@ -11,7 +11,7 @@ const { getGuild, saveGuild, bans, trappedCount } = await import(process.env.MAD
 import { postVerifyPanel, postBanner, gateChannels, ungateChannels, classifyChannels, grandfather, syncBans, preflight, explainError, roleColorMap, DEFAULT_VERIFY_TEXT } from './actions.js';
 import { honeypotMode, staffRoles, adminRoles } from './trap.js';
 import { compromisedSettings } from './compromised.js';
-import { resolvedIncidents } from './incident.js';
+import { shareContext, isShareable } from './incident.js';
 import { renderCaptcha, captchaLength, renderPositionCaptcha, POSITION_SLOTS } from './captcha.js';
 import { makeCode } from './verify.js';
 import { renderBanner, DEFAULT_BANNER, FONTS, SELF_HOSTED } from './banner.js';
@@ -129,13 +129,16 @@ function costsWidget(dl) {
   try { c = JSON.parse(readFileSync(new URL('../costs.json', import.meta.url), 'utf8')); } catch { return ''; }
   const watts = Math.round((c.serverWatts ?? 0) * (c.share ?? 1));
   const power = (watts / 1000) * 24 * 30.44 * (c.kwhRate ?? 0); // avg hours per month
-  // The Cloudflare edge (Workers + D1) is free at this scale but D1 grows with
-  // the database, so it's a real line item (driven by costs.json like the rest)
-  // shown even at $0 — bump monthly.cloudflare when it crosses into paid and the
-  // total + chart follow. `always` keeps it visible where the others hide at $0.
+  // Two separate Cloudflare lines on purpose. `workers` is the flat Workers Paid
+  // subscription, which became necessary on 2026-09-06 when the 10-second
+  // re-hydrate outgrew D1's free 5M-rows/day read ceiling and took the bot down.
+  // `cloudflare` is METERED D1 usage on top of that, and is written automatically
+  // by d1cost.js — so nothing else may be parked in it or the next refresh
+  // overwrites it. `always` keeps the metered line visible even while it is $0.
   const items = [
     { l: t('landing.costPower', dl), v: power },
     { l: t('landing.costFailover', dl), v: c.monthly?.failover ?? 0 },
+    { l: t('landing.costWorkers', dl), v: c.monthly?.workers ?? 0 },
     { l: t('landing.costCloudflare', dl), v: c.monthly?.cloudflare ?? 0, always: true },
     { l: t('landing.costDomain', dl), v: c.monthly?.domain ?? 0 },
   ];
@@ -535,14 +538,10 @@ export function startDashboard(client) {
 
     // shared-list pool size for the ban-sync confirm label (approximate is fine
     // here - syncBans reports exact numbers when it actually runs)
-    const allRows = bans();
-    const resolvedInc = resolvedIncidents(allRows);
-    const poolState = new Map();
-    for (const r of allRows) {
-      if (r.guildId === guild.id || r.guildId === 'incident' || !r.id) continue;
-      poolState.set(`${r.id}:${r.guildId}`, (r.unbanned || r.noShare || (r.incidentId && resolvedInc.has(r.incidentId))) ? null : r.id);
-    }
-    const poolN = new Set([...poolState.values()].filter(Boolean)).size;
+    const shareCtx = shareContext(bans());
+    const poolUsers = new Set();
+    for (const r of shareCtx.latest.values()) if (r.guildId !== guild.id && r.id && isShareable(r, shareCtx)) poolUsers.add(r.id);
+    const poolN = poolUsers.size;
 
     const modeBtn = (val, label) => `<button class="modeb ${mode === val ? 'active' : ''}" name="do" value="mode_${val}" ${mode === val ? 'disabled' : ''}>${label}</button>`;
     const armDesc = { armed: t('dash.guild.armDescArmed', dl), review: t('dash.guild.armDescReview', dl), disarmed: t('dash.guild.armDescDisarmed', dl) }[mode];
@@ -729,7 +728,7 @@ ${gatedCount ? `<details class="more"><summary>${t('dash.guild.ungateLabel', dl)
 <div class="card" id="modcard"><h2>${t('dash.guild.cardModeration', dl)}</h2>
 <p class="cardsub">${t('dash.guild.cardModerationSub', dl)}</p>${msgAt('modcard')}
 <form method="post" action="/g/${guild.id}/save#modcard" data-dirty="${esc(t('dash.guild.cardModeration', dl))}">
-  <input type="hidden" name="back" value="modcard"><input type="hidden" name="own" value="banShare appealEnabled">
+  <input type="hidden" name="back" value="modcard"><input type="hidden" name="own" value="banShare appealEnabled crossServerNotices">
   <label>${t('dash.guild.logChannel', dl)} <select name="logChannelId" class="narrow">${chanOpts(cfg.logChannelId)}</select>
     <small>${t('dash.guild.logChannelHint', dl)}</small></label>
   <label class="toggle"><input type="checkbox" name="banShare" id="bltog" ${cfg.banShare ? 'checked' : ''} aria-describedby="blhint"> ${t('dash.guild.applyList', dl)}</label>
@@ -737,6 +736,8 @@ ${gatedCount ? `<details class="more"><summary>${t('dash.guild.ungateLabel', dl)
   <details class="more"><summary>${t('dash.guild.learnMore', dl)}</summary><div class="mb">${t('dash.guild.applyListHint', dl)}${SELF_HOSTED ? ` ${t('dash.guild.applyListSelfHost', dl)}` : ''}</div></details>
   <div style="margin:.2rem 0 .4rem"><button form="actform" name="do" value="ban_sync" id="bansyncBtn" class="btn danger sm" ${cfg.banShare ? '' : 'disabled'} data-confirm="${esc(t('dash.guild.confirmBanSync', dl, { n: poolN }))}">${t('dash.guild.actBanSync', dl)}</button>
   <small id="bansyncWhy"${cfg.banShare ? ' style="display:none"' : ''}>${t('dash.guild.turnOnListFirst', dl)}</small></div>
+  <label class="toggle"><input type="checkbox" name="crossServerNotices" ${cfg.crossServerNotices !== false ? 'checked' : ''} aria-describedby="xnhint"> ${t('dash.guild.crossNotices', dl)}</label>
+  <small id="xnhint">${t('dash.guild.crossNoticesShort', dl)}</small>
   <label class="toggle"><input type="checkbox" name="appealEnabled" id="appealToggle" ${cfg.appealEnabled ? 'checked' : ''} aria-describedby="aphint"> ${t('dash.guild.letAppeal', dl)}</label>
   <small id="aphint">${t('dash.guild.letAppealShort', dl)}</small>
   <details class="more"><summary>${t('dash.guild.learnMore', dl)}</summary><div class="mb">${t('dash.guild.letAppealHint', dl)}</div></details>
@@ -1356,6 +1357,7 @@ ${!manageable.length ? `<div class="card"><p>${t('dash.home.noServers', curLocal
             patch.adminRoleId = '';
           }
           if (own.has('banShare')) patch.banShare = form.get('banShare') === 'on';
+          if (own.has('crossServerNotices')) patch.crossServerNotices = form.get('crossServerNotices') === 'on';
           if (own.has('appealEnabled')) {
             // Appeals require a log channel (where Approve/Deny land). Honor the
             // toggle only when the EFFECTIVE log channel after this save is set.

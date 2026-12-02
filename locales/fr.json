@@ -115,7 +115,12 @@
     "staffRole": "**Rôle d'équipe :** {role} - toute personne ayant ce rôle peut publier dans le honeypot sans être bannie. Le propriétaire et toute personne ayant **Gérer le serveur** sont toujours exemptés ; définis ceci pour les modérateurs qui n'ont pas cette permission.",
     "logChannel": "**Salon de journal :** {channel} - un salon réservé à l'équipe ; chaque bannissement par honeypot y est signalé avec un bouton **Débannir** au cas où quelqu'un déclencherait le piège par accident.",
     "phStaff": "Rôle d'équipe - jamais piégé (facultatif)…",
-    "phLog": "Salon de journal pour les rapports de bannissement (facultatif)…"
+    "phLog": "Salon de journal pour les rapports de bannissement (facultatif)…",
+    "crossNotices": "**Avis venant d'autres serveurs :** {state} - publie dans ton salon de journal quand MadHoney bannit quelqu'un ici parce qu'un autre serveur l'a attrapé (bannissements automatiques à l'arrivée et synchronisations de la liste partagée). Tes propres captures, appels et erreurs sont toujours publiés.",
+    "crossOn": "activés",
+    "crossOff": "désactivés",
+    "btnCrossMute": "Masquer les avis des autres serveurs",
+    "btnCrossUnmute": "Afficher les avis des autres serveurs"
   },
   "deploy": {
     "title": "## Déployer MadHoney",
@@ -260,6 +265,8 @@
       "cardAccessSub": "Qui peut gérer MadHoney ici, et la langue qu'il parle.",
       "requireVerifyShort": "Masque le honeypot derrière le rôle vérifié, pour que les bots soient les seuls comptes à pouvoir le trouver.",
       "applyListShort": "Bannit automatiquement les spammeurs attrapés par d'autres serveurs MadHoney dès qu'ils rejoignent ce serveur.",
+      "crossNotices": "Publier les avis sur les bannissements venant d'autres serveurs",
+      "crossNoticesShort": "Désactive cette option pour garder les bannissements automatiques à l'arrivée et les synchronisations de la liste partagée hors de ton salon de journal. Elle masque seulement les avis : la liste partagée s'applique toujours si elle est ACTIVÉE, et tes propres captures, appels et erreurs sont toujours publiés.",
       "letAppealShort": "Les utilisateurs bannis peuvent faire appel par MP ; les demandes arrivent dans ton salon de journal avec des boutons Approuver / Refuser.",
       "learnMore": "En savoir plus",
       "saveHoneypot": "Enregistrer le honeypot",
@@ -621,7 +628,7 @@
     "costTitle": "Ce que ça coûte vraiment de faire tourner le bot",
     "costPower": "Électricité du serveur bare-metal (part de MadHoney, au tarif résidentiel)",
     "costFailover": "Serveur cloud de secours en veille (prend le relais si le serveur bare-metal tombe en panne)",
-    "costCloudflare": "Périphérie Cloudflare — Workers et base de données D1 (gratuit à cette échelle ; le coût augmente avec la base de données)",
+    "costCloudflare": "Cloudflare D1 — lectures et écritures facturées au-delà du quota du forfait",
     "costDomain": "Domaine et infrastructure web",
     "costTotal": "Total",
     "costNote": "Calculé en direct à partir de la configuration réelle de cette instance - une part serveur de {watts} W, à {rate}/kWh. L'hébergement est offert par le mainteneur ; les dons sur Ko-fi servent directement à couvrir ces coûts.",
@@ -644,6 +651,7 @@
     "feat7H": "Repère les comptes piratés",
     "feat7P": "Un compte volé est déjà vérifié et déjà digne de confiance, aucun contrôle à la porte ne l'arrête. Quand il balance le même message dans tous tes salons en quelques secondes, MadHoney reconnaît le schéma et agit : signaler, expulser, mettre en quarantaine pour forcer une nouvelle vérification, ou bannir. À toi de choisir, serveur par serveur.",
     "feat8H": "Freins de sécurité",
-    "feat8P": "Si le honeypot se déclenche plus de 5 fois en 3 minutes, le mode raid expulse au lieu de bannir et n'ajoute rien à la liste partagée avant confirmation d'un modérateur : quelques mauvaises minutes sur un serveur ne peuvent jamais bannir qui que ce soit sur tout le réseau. Le bilan de santé te prévient aussi quand une fonction est activée mais qu'il lui manque une permission nécessaire."
+    "feat8P": "Si le honeypot se déclenche plus de 5 fois en 3 minutes, le mode raid expulse au lieu de bannir et n'ajoute rien à la liste partagée avant confirmation d'un modérateur : quelques mauvaises minutes sur un serveur ne peuvent jamais bannir qui que ce soit sur tout le réseau. Le bilan de santé te prévient aussi quand une fonction est activée mais qu'il lui manque une permission nécessaire.",
+    "costWorkers": "Cloudflare Workers payant — nécessaire depuis que la base a dépassé le quota de lectures gratuit"
   }
 }

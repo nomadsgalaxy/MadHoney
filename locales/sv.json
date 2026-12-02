@@ -115,7 +115,12 @@
     "staffRole": "**Personalroll:** {role} - alla med den här rollen kan posta i honeypotten utan att bannas. Ägaren och alla med **Hantera server** är alltid undantagna; ställ in detta för moderatorer som inte har den behörigheten.",
     "logChannel": "**Loggkanal:** {channel} - en kanal endast för personal; varje honeypot-banning rapporteras där med en **Avbanna**-knapp ifall någon råkar utlösa den av misstag.",
     "phStaff": "Personalroll - fastnar aldrig (valfritt)…",
-    "phLog": "Loggkanal för banningrapporter (valfritt)…"
+    "phLog": "Loggkanal för banningrapporter (valfritt)…",
+    "crossNotices": "**Aviseringar från andra servrar:** {state} - postar i din loggkanal när MadHoney bannar någon här för att en annan server fångade dem (automatiska banningar vid anslutning och synkningar av den delade listan). Egna fångster, överklaganden och fel postas alltid.",
+    "crossOn": "på",
+    "crossOff": "av",
+    "btnCrossMute": "Tysta aviseringar från andra servrar",
+    "btnCrossUnmute": "Visa aviseringar från andra servrar"
   },
   "deploy": {
     "title": "## Driftsätt MadHoney",
@@ -260,6 +265,8 @@
       "cardAccessSub": "Vem som kan hantera MadHoney här, och språket den talar.",
       "requireVerifyShort": "Döljer honeypotten bakom den verifierade rollen, så att bottar är de enda konton som kan hitta den.",
       "applyListShort": "Bannar automatiskt spammare som fångats av andra MadHoney-servrar när de går med här.",
+      "crossNotices": "Posta aviseringar om banningar som kommer från andra servrar",
+      "crossNoticesShort": "Stäng av för att hålla automatiska banningar vid anslutning och synkningar av den delade listan borta från din loggkanal. Det döljer bara aviseringarna: den delade listan gäller fortfarande om den är PÅ, och egna fångster, överklaganden och fel postas alltid.",
       "letAppealShort": "Bannade användare kan överklaga via DM; begäranden landar i din loggkanal med knapparna Godkänn / Neka.",
       "learnMore": "Läs mer",
       "saveHoneypot": "Spara honeypot",
@@ -621,7 +628,7 @@
     "costTitle": "Vad det faktiskt kostar att köra",
     "costPower": "El för bare metal-servern (MadHoneys andel, till hushållspris)",
     "costFailover": "Molnreserv i standby (tar över om bare metal-servern går ner)",
-    "costCloudflare": "Cloudflare edge — Workers & D1-databas (gratis i den här skalan; kostnaden växer med databasen)",
+    "costCloudflare": "Cloudflare D1 — debiterade läsningar och skrivningar utöver planens kvot",
     "costDomain": "Domän & webbinfrastruktur",
     "costTotal": "Totalt",
     "costNote": "Beräknas live från den här instansens verkliga konfiguration - {watts} W serverandel till {rate}/kWh. Hostingen doneras av underhållaren; stöd via Ko-fi går direkt till de här kostnaderna.",
@@ -644,6 +651,7 @@
     "feat7H": "Fångar kapade konton",
     "feat7P": "Ett stulet konto är redan verifierat och redan betrott, så ingen kontroll vid dörren stoppar det. När det skickar samma meddelande i alla dina kanaler inom sekunder känner MadHoney igen mönstret och agerar - rapportera, kasta ut, karantän så att kontot måste verifiera sig igen, eller banna. Du väljer, per server.",
     "feat8H": "Säkerhetsbromsar",
-    "feat8P": "Om honeypotten utlöses mer än 5 gånger på 3 minuter kastar raidläget ut i stället för att banna och lägger inte till något på den delade listan förrän en moderator bekräftat - några dåliga minuter på en server kan därför aldrig banna någon i hela nätverket. Hälsokontrollen varnar dig också när en funktion är påslagen men saknar en behörighet den behöver."
+    "feat8P": "Om honeypotten utlöses mer än 5 gånger på 3 minuter kastar raidläget ut i stället för att banna och lägger inte till något på den delade listan förrän en moderator bekräftat - några dåliga minuter på en server kan därför aldrig banna någon i hela nätverket. Hälsokontrollen varnar dig också när en funktion är påslagen men saknar en behörighet den behöver.",
+    "costWorkers": "Cloudflare Workers Paid — krävs sedan databasen växte förbi den kostnadsfria lässkvoten"
   }
 }

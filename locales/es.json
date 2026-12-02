@@ -115,7 +115,12 @@
     "staffRole": "**Rol de equipo:** {role} - cualquiera con este rol puede publicar en el honeypot sin ser baneado. El propietario y cualquiera con **Gestionar servidor** siempre están exentos; configura esto para los moderadores que no tengan ese permiso.",
     "logChannel": "**Canal de registro:** {channel} - un canal solo para el equipo; cada baneo del honeypot se informa ahí con un botón de **Desbanear** por si alguien cae en la trampa por accidente.",
     "phStaff": "Rol de equipo - nunca cae en la trampa (opcional)…",
-    "phLog": "Canal de registro para informes de baneos (opcional)…"
+    "phLog": "Canal de registro para informes de baneos (opcional)…",
+    "crossNotices": "**Avisos de otros servidores:** {state} - publica en tu canal de registro cuando MadHoney banea a alguien aquí porque otro servidor lo atrapó (baneos automáticos al unirse y sincronizaciones de la lista compartida). Tus propias capturas, apelaciones y errores siempre se publican.",
+    "crossOn": "activados",
+    "crossOff": "desactivados",
+    "btnCrossMute": "Silenciar avisos de otros servidores",
+    "btnCrossUnmute": "Mostrar avisos de otros servidores"
   },
   "deploy": {
     "title": "## Desplegar MadHoney",
@@ -260,6 +265,8 @@
       "cardAccessSub": "Quién puede gestionar MadHoney aquí y el idioma en el que habla.",
       "requireVerifyShort": "Oculta el honeypot tras el rol de verificado, de modo que los bots son las únicas cuentas que pueden encontrarlo.",
       "applyListShort": "Banea automáticamente a los spammers capturados por otros servidores de MadHoney cuando se unen aquí.",
+      "crossNotices": "Publicar avisos de baneos que vienen de otros servidores",
+      "crossNoticesShort": "Desactívalo para que los baneos automáticos al unirse y las sincronizaciones de la lista compartida no aparezcan en tu canal de registro. Solo oculta los avisos: la lista compartida se sigue aplicando si está ACTIVADA, y tus propias capturas, apelaciones y errores siempre se publican.",
       "letAppealShort": "Los usuarios baneados pueden apelar por MD; las solicitudes llegan a tu canal de registro con botones de Aprobar / Denegar.",
       "learnMore": "Más información",
       "saveHoneypot": "Guardar honeypot",
@@ -621,7 +628,7 @@
     "costTitle": "Lo que realmente cuesta mantenerlo en marcha",
     "costPower": "Electricidad del servidor bare-metal (la parte de MadHoney, a tarifa residencial)",
     "costFailover": "Respaldo en la nube en espera (entra en acción si el servidor bare-metal se cae)",
-    "costCloudflare": "Borde de Cloudflare — Workers y base de datos D1 (gratis a esta escala; el coste crece a medida que crece la base de datos)",
+    "costCloudflare": "Cloudflare D1 — lecturas y escrituras medidas por encima de la cuota del plan",
     "costDomain": "Dominio e infraestructura web",
     "costTotal": "Total",
     "costNote": "Calculado en vivo a partir de la configuración real de esta instancia — {watts} W de la parte del servidor a {rate}/kWh. El alojamiento lo dona el mantenedor; el apoyo en Ko-fi va directamente a cubrir estos costes.",
@@ -644,6 +651,7 @@
     "feat7H": "Detecta cuentas robadas",
     "feat7P": "Una cuenta robada ya está verificada y ya tiene tu confianza, así que ningún control en la puerta la detiene. Cuando lanza el mismo mensaje por todos tus canales en segundos, MadHoney reconoce el patrón y actúa: avisar, expulsar, poner en cuarentena para que tenga que verificarse de nuevo, o banear. Tú decides, en cada servidor.",
     "feat8H": "Frenos de seguridad",
-    "feat8P": "Si el honeypot se activa más de 5 veces en 3 minutos, el modo raid expulsa en vez de banear y no añade nada a la lista compartida hasta que un moderador lo confirme: unos malos minutos en un servidor nunca podrán banear a nadie en toda la red. La comprobación de estado también te avisa cuando una función está activada pero le falta un permiso que necesita."
+    "feat8P": "Si el honeypot se activa más de 5 veces en 3 minutos, el modo raid expulsa en vez de banear y no añade nada a la lista compartida hasta que un moderador lo confirme: unos malos minutos en un servidor nunca podrán banear a nadie en toda la red. La comprobación de estado también te avisa cuando una función está activada pero le falta un permiso que necesita.",
+    "costWorkers": "Cloudflare Workers de pago — necesario cuando la base de datos superó la cuota gratuita de lecturas"
   }
 }

@@ -115,7 +115,12 @@
     "staffRole": "**Cargo de equipe:** {role} - qualquer pessoa com este cargo pode postar no honeypot sem ser banida. O dono e qualquer pessoa com **Gerenciar Servidor** são sempre isentos; defina isto para moderadores que não têm essa permissão.",
     "logChannel": "**Canal de log:** {channel} - um canal só para a equipe; todo banimento por honeypot é reportado lá com um botão **Desbanir** caso alguém caia por acidente.",
     "phStaff": "Cargo de equipe - nunca pego na armadilha (opcional)…",
-    "phLog": "Canal de log para relatórios de banimento (opcional)…"
+    "phLog": "Canal de log para relatórios de banimento (opcional)…",
+    "crossNotices": "**Avisos de outros servidores:** {state} - publica no seu canal de log quando o MadHoney bane alguém aqui porque outro servidor o pegou (banimentos automáticos ao entrar e sincronizações da lista compartilhada). Suas próprias capturas, apelações e erros sempre são publicados.",
+    "crossOn": "ligados",
+    "crossOff": "desligados",
+    "btnCrossMute": "Silenciar avisos de outros servidores",
+    "btnCrossUnmute": "Mostrar avisos de outros servidores"
   },
   "deploy": {
     "title": "## Implantar o MadHoney",
@@ -260,6 +265,8 @@
       "cardAccessSub": "Quem pode gerenciar o MadHoney aqui e o idioma que ele fala.",
       "requireVerifyShort": "Esconde o honeypot atrás do cargo de verificado, então os bots são as únicas contas que conseguem encontrá-lo.",
       "applyListShort": "Bane automaticamente spammers capturados por outros servidores MadHoney quando eles entram aqui.",
+      "crossNotices": "Publicar avisos de banimentos que vêm de outros servidores",
+      "crossNoticesShort": "Desligue para manter os banimentos automáticos ao entrar e as sincronizações da lista compartilhada fora do seu canal de log. Isso só esconde os avisos: a lista compartilhada continua valendo se estiver LIGADA, e suas próprias capturas, apelações e erros sempre são publicados.",
       "letAppealShort": "Usuários banidos podem recorrer por DM; os pedidos chegam ao seu canal de log com botões de Aprovar / Negar.",
       "learnMore": "Saiba mais",
       "saveHoneypot": "Salvar honeypot",
@@ -622,7 +629,7 @@
     "costTitle": "Quanto custa de verdade para rodar",
     "costPower": "Eletricidade do servidor bare-metal (a parcela do MadHoney, em tarifa residencial)",
     "costFailover": "Reserva de failover na nuvem (entra em ação se o servidor bare-metal cair)",
-    "costCloudflare": "Borda da Cloudflare — Workers e banco de dados D1 (grátis nesta escala; o custo cresce junto com o banco de dados)",
+    "costCloudflare": "Cloudflare D1 — leituras e gravações medidas acima da cota do plano",
     "costDomain": "Domínio e infraestrutura web",
     "costTotal": "Total",
     "costNote": "Calculado ao vivo a partir da configuração real desta instância - {watts} W de parcela do servidor a {rate}/kWh. A hospedagem é doada pelo mantenedor; o apoio via Ko-fi vai direto para esses custos.",
@@ -644,6 +651,7 @@
     "feat7H": "Pega contas roubadas",
     "feat7P": "Uma conta roubada já está verificada e já tem confiança, então nenhuma checagem na porta a barra. Quando ela despeja a mesma mensagem em todos os seus canais em segundos, o MadHoney reconhece o padrão e age: avisar, expulsar, colocar em quarentena para forçar nova verificação, ou banir. Você decide, por servidor.",
     "feat8H": "Freios de segurança",
-    "feat8P": "Se o honeypot disparar mais de 5 vezes em 3 minutos, o modo raid expulsa em vez de banir e não adiciona nada à lista compartilhada até um moderador confirmar - alguns minutos ruins em um servidor nunca conseguem banir ninguém na rede toda. A verificação de saúde também avisa quando um recurso está ligado mas falta uma permissão de que ele precisa."
+    "feat8P": "Se o honeypot disparar mais de 5 vezes em 3 minutos, o modo raid expulsa em vez de banir e não adiciona nada à lista compartilhada até um moderador confirmar - alguns minutos ruins em um servidor nunca conseguem banir ninguém na rede toda. A verificação de saúde também avisa quando um recurso está ligado mas falta uma permissão de que ele precisa.",
+    "costWorkers": "Cloudflare Workers pago — necessário desde que o banco passou do limite gratuito de leituras"
   }
 }
