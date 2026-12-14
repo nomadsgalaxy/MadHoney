@@ -11,6 +11,7 @@ sessions.json
 worker/
 store.d1.js
 d1-pending.jsonl
+.ops-outage-*
 failover/
 *.failover.*
 
