@@ -1183,6 +1183,8 @@ client.on(Events.GuildMemberAdd, async (member) => {
 client.once(Events.ClientReady, async (c) => {
   await c.application.commands.set([command]);
   console.log(`MadHoney armed as ${c.user.tag} in ${c.guilds.cache.size} guild(s). /madhoney setup to begin.`);
+  // Hosted stores report recovery only after Discord confirms we are serving.
+  await store.serving?.();
 
   // Keep posted messages current WITHOUT notifying anyone: each refresh edits
   // the existing Verify panel / banner in place, and only when its content

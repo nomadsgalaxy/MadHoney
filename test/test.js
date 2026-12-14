@@ -1,5 +1,6 @@
 // npm test - checks the pure logic. No Discord, no network.
 import assert from 'node:assert';
+import './test-ops-alerts.mjs';
 import { readFileSync } from 'node:fs';
 import { shouldTrap, honeypotMode, setupComplete } from '../src/trap.js';
 import { makeCode, answerOk } from '../src/verify.js';
